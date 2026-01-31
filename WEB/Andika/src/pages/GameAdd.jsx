@@ -1,0 +1,79 @@
+import { useState } from "react"
+import { baseUrl } from "../api/base"
+
+export default function () {
+    const [title, setTitle] = useState('')
+    const [description, setDescription] = useState('')
+    const [loading, setLoading] = useState('Submit')
+    const [status, setStatus] = useState('')
+    const [message, setMessage] = useState('')
+    const [error, setError] = useState([])
+
+    const handleSubmit = async (e) => {
+        e.preventDefault()
+        setLoading('Submitting')
+        try {
+            const res = await baseUrl.post('games', {title, description})
+            console.log(res.data)
+
+            setMessage('data created')
+            setStatus('success')
+            setTitle('')
+            setDescription('')
+        } catch (e) {
+            console.log(e.response.data)
+            setStatus('')
+            setMessage(e.response.message)
+        } finally {
+            setLoading('Submit')
+        }
+    }
+    return (
+        <>
+            <div className="bg-white p-5 rounded-lg">
+                <form onSubmit={handleSubmit} action="">
+                    {status != 'success' && message && (
+                        <div className="bg-red-400 p-5 rounded-lg">
+                            <div className="flex justify-between gap-3">
+                                <p>{message}</p>
+                                <p onClick={() => setMessage('')} className="cursor-pointer">x</p>
+                            </div>
+                        </div>
+                    )}
+                    {status == 'success' && message && (
+                        <div className="bg-green-400 p-5 rounded-lg">
+                            <div className="flex justify-between">
+                                <p>{message}</p>
+                                <p onClick={() => setMessage('')} className="cursor-pointer">x</p>
+                            </div>
+                        </div>
+                    )}
+                    <h1 className="text-center text-2xl font-medium">Add Game</h1>
+                    <div>
+                        <div className="w-full flex flex-col">
+                            <label htmlFor="">Title</label>
+                            {error?.username?.map((e) => (
+                                <p className="text-red-500">{e}</p>
+                            ))}
+                            <input className="p-1 border rounded-lg" type="text"
+                                value={title} onChange={(e) => setTitle(e.target.value)}
+                            />
+                        </div>
+                        <div className="w-full flex flex-col mt-3">
+                            <label htmlFor="">Description</label>
+                            {error?.username?.map((e) => (
+                                <p className="text-red-500">{e}</p>
+                            ))}
+                            <input className="p-1 border rounded-lg" type="text"
+                                value={description} onChange={(e) => setDescription(e.target.value)}
+                            />
+                        </div>
+                        <div className="w-full mt-3 flex justify-end">
+                            <button type="submit" className="border rounded-full px-3 py-1 cursor-pointer">{loading}</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </>
+    )
+}
